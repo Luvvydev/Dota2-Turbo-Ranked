@@ -1,0 +1,39 @@
+{
+  "name": "luvvy-turbo-rank",
+  "version": "1.0.1",
+  "description": "Local unofficial ranked ladder and overlay for Dota 2 Turbo",
+  "main": "src/main.js",
+  "author": "Luvvydev",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "dev.luvvy.turborank",
+    "productName": "Luvvy Turbo Rank",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "artifactName": "Luvvy-Turbo-Rank-${version}-${arch}.${ext}",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
