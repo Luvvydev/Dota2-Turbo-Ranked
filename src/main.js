@@ -431,7 +431,7 @@ ipcMain.handle('export-community-profile', async () => {
   fs.writeFileSync(result.filePath, JSON.stringify(communityProfile(account), null, 2));
   return { ok:true, filePath:result.filePath };
 });
-ipcMain.handle('open-community-site', () => shell.openExternal('https://luvvydev.github.io/luvvy-turbo-rank/'));
+ipcMain.handle('open-community-site', () => shell.openExternal('https://luvvydev.github.io/Dota2-Turbo-Ranked/'));
 ipcMain.handle('window-action', (_e, action) => {
   if (action==='minimize') mainWindow.minimize();
   if (action==='close' || action==='hide') mainWindow.hide();

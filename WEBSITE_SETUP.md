@@ -22,7 +22,7 @@ The `website` folder is a complete GitHub Pages site with a leaderboard, season 
 6. Open the Actions tab and wait for `Deploy ranked website` to finish.
 7. The site will be available at:
 
-       https://luvvydev.github.io/luvvy-turbo-rank/
+       https://luvvydev.github.io/Dota2-Turbo-Ranked/
 
 ## Publish a player profile
 
