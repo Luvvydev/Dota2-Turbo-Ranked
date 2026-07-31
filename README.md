@@ -1,5 +1,7 @@
 # Luvvy Turbo Rank
 
+Version 1.1.0 adds seasons, personal statistics, streak tracking, profile export, and the first GitHub Pages community leaderboard.
+
 A Windows-only, unofficial local ranked ladder and overlay for Dota 2 Turbo.
 
 ## Features
@@ -31,3 +33,7 @@ Double-click `BUILD_WINDOWS.bat`. The installer and portable executable will be 
 ## Important limitations
 
 OpenDota can be delayed and cannot guarantee immediate result detection. The app records only the newest unprocessed Turbo match returned by OpenDota. Manual Undo exists for corrections. This app does not inject into Dota, read game memory, automate gameplay, or alter matchmaking.
+
+## Community website
+
+See `WEBSITE_SETUP.md` for the exact GitHub Pages deployment and player publishing steps.

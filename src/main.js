@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, globalShortcut, screen, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, globalShortcut, screen, Tray, Menu, nativeImage, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
@@ -26,6 +26,7 @@ const DEFAULT_STATE = {
     windowBounds: null
   },
   activeAccountId: null,
+  season: { id: 'season-1', name: 'Season 1', startedAt: '2026-07-30T00:00:00.000Z' },
   accounts: []
 };
 
@@ -93,7 +94,7 @@ function applyResult(account, result, source, match = {}) {
   const after = rankFromTotal(account.totalLP);
   const item = {
     id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    timestamp: new Date().toISOString(), result, delta: account.totalLP === 0 && delta < 0 ? -Math.min(before.lp, Math.abs(delta)) : delta,
+    timestamp: new Date().toISOString(), seasonId: state.season.id, result, delta: account.totalLP === 0 && delta < 0 ? -Math.min(before.lp, Math.abs(delta)) : delta,
     source, before, after,
     matchId: match.match_id ? String(match.match_id) : null,
     heroId: match.hero_id || null,
@@ -139,12 +140,59 @@ function totalFromRank(r) {
   if (r.tier === 'Grandmaster') return 3200 + (r.lp || 0);
   return 3600 + (r.lp || 0);
 }
+function accountStats(account) {
+  const currentSeason = account.history.filter(h => (h.seasonId || 'season-1') === state.season.id);
+  const wins = currentSeason.filter(h => h.result === 'win').length;
+  const losses = currentSeason.filter(h => h.result === 'loss').length;
+  let currentStreak = 0;
+  if (currentSeason.length) {
+    const first = currentSeason[0].result;
+    for (const item of currentSeason) {
+      if (item.result !== first) break;
+      currentStreak += first === 'win' ? 1 : -1;
+    }
+  }
+  let longestWinStreak = 0;
+  let running = 0;
+  for (const item of [...currentSeason].reverse()) {
+    running = item.result === 'win' ? running + 1 : 0;
+    longestWinStreak = Math.max(longestWinStreak, running);
+  }
+  const heroCounts = {};
+  for (const item of currentSeason) if (item.heroId) heroCounts[item.heroId] = (heroCounts[item.heroId] || 0) + 1;
+  const favoriteHeroId = Object.entries(heroCounts).sort((a,b) => b[1] - a[1])[0]?.[0] || null;
+  return {
+    wins, losses, games: wins + losses,
+    winRate: wins + losses ? Math.round((wins / (wins + losses)) * 100) : 0,
+    currentStreak,
+    longestWinStreak,
+    favoriteHeroId
+  };
+}
 function publicState() {
   return {
     ...state,
-    accounts: state.accounts.map(a => ({ ...a, rank: rankFromTotal(a.totalLP), highestRank: rankFromTotal(a.highestLP || a.totalLP) })),
+    accounts: state.accounts.map(a => ({ ...a, rank: rankFromTotal(a.totalLP), highestRank: rankFromTotal(a.highestLP || a.totalLP), stats: accountStats(a) })),
     dotaRunning: global.dotaRunning || false,
     appVersion: app.getVersion()
+  };
+}
+function communityProfile(account) {
+  const stats = accountStats(account);
+  return {
+    schemaVersion: 1,
+    accountId: account.accountId,
+    steamId64: account.steamId64,
+    displayName: account.name,
+    seasonId: state.season.id,
+    seasonName: state.season.name,
+    rating: account.totalLP,
+    rank: rankFromTotal(account.totalLP),
+    peakRating: account.highestLP || account.totalLP,
+    peakRank: rankFromTotal(account.highestLP || account.totalLP),
+    stats,
+    recentMatches: account.history.filter(h => (h.seasonId || 'season-1') === state.season.id).slice(0, 20),
+    updatedAt: account.updatedAt || new Date().toISOString()
   };
 }
 function requestJson(url) {
@@ -347,6 +395,43 @@ ipcMain.handle('set-mode', (_e, compact) => {
   if (compact) mainWindow.setSize(360, 220, true); else mainWindow.setSize(420, 680, true);
   return publicState();
 });
+ipcMain.handle('reset-season', (_e, payload = {}) => {
+  const nextName = String(payload.name || '').trim() || `Season ${Number((state.season.id.match(/\d+/) || ['1'])[0]) + 1}`;
+  const nextNumber = Number((state.season.id.match(/\d+/) || ['1'])[0]) + 1;
+  for (const account of state.accounts) {
+    account.seasons = account.seasons || [];
+    account.seasons.unshift({
+      id: state.season.id,
+      name: state.season.name,
+      endedAt: new Date().toISOString(),
+      finalRating: account.totalLP,
+      finalRank: rankFromTotal(account.totalLP),
+      peakRating: account.highestLP || account.totalLP,
+      peakRank: rankFromTotal(account.highestLP || account.totalLP),
+      stats: accountStats(account)
+    });
+    account.totalLP = 400;
+    account.highestLP = 400;
+    account.updatedAt = new Date().toISOString();
+  }
+  state.season = { id: `season-${nextNumber}`, name: nextName, startedAt: new Date().toISOString() };
+  saveState();
+  send('state', publicState());
+  return publicState();
+});
+ipcMain.handle('export-community-profile', async () => {
+  const account = activeAccount();
+  if (!account) throw new Error('Add or select an account first.');
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: 'Export community profile',
+    defaultPath: `${account.accountId}.json`,
+    filters: [{ name: 'JSON', extensions: ['json'] }]
+  });
+  if (result.canceled || !result.filePath) return { ok:false, canceled:true };
+  fs.writeFileSync(result.filePath, JSON.stringify(communityProfile(account), null, 2));
+  return { ok:true, filePath:result.filePath };
+});
+ipcMain.handle('open-community-site', () => shell.openExternal('https://luvvydev.github.io/luvvy-turbo-rank/'));
 ipcMain.handle('window-action', (_e, action) => {
   if (action==='minimize') mainWindow.minimize();
   if (action==='close' || action==='hide') mainWindow.hide();

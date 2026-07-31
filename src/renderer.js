@@ -18,14 +18,24 @@ function render(){
     $('#badge').outerHTML=badgeHTML(a.rank).replace('class="badge','id="badge" class="badge');
     $('#compactBadge').innerHTML=badgeHTML(a.rank);$('#compactRank').textContent=a.rank.label;$('#compactLP').textContent=`${a.rank.lp} LP`;
   }
-  renderHistory(a);renderAccounts();
+  renderHistory(a);renderStats(a);renderAccounts();
+  $('#seasonName').textContent=state.season?.name||'Season 1';
+  $('#seasonRecord').textContent=a?`${a.stats.wins}W ${a.stats.losses}L`:'0W 0L';
   $('#dashboard').classList.toggle('hidden',state.settings.compact);$('#compactView').classList.toggle('hidden',!state.settings.compact);
 }
 function renderHistory(a){
   if(!a){$('#summary').innerHTML='';$('#historyList').innerHTML='<div class="history-item">Add an account to begin.</div>';return}
-  const wins=a.history.filter(h=>h.result==='win').length, losses=a.history.filter(h=>h.result==='loss').length,total=wins+losses,wr=total?Math.round(wins/total*100):0;
-  $('#summary').innerHTML=`<div class="stat"><b>${wins}</b><span>WINS</span></div><div class="stat"><b>${losses}</b><span>LOSSES</span></div><div class="stat"><b>${wr}%</b><span>WIN RATE</span></div>`;
-  $('#historyList').innerHTML=a.history.length?a.history.map(h=>`<div class="history-item"><div class="left"><b>${h.result==='win'?'✅':'❌'}</b><div>${h.after.label}<small>${h.source==='automatic'?'🔄 Automatic':'✋ Manual'}${h.matchId?' • '+h.matchId:''}</small></div></div><strong>${h.delta>0?'+':''}${h.delta} LP</strong></div>`).join(''):'<div class="history-item">No matches recorded yet.</div>';
+  const st=a.stats;
+  $('#summary').innerHTML=`<div class="stat"><b>${st.wins}</b><span>WINS</span></div><div class="stat"><b>${st.losses}</b><span>LOSSES</span></div><div class="stat"><b>${st.winRate}%</b><span>WIN RATE</span></div>`;
+  const current=a.history.filter(h=>(h.seasonId||'season-1')===(state.season?.id||'season-1'));
+  $('#historyList').innerHTML=current.length?current.map(h=>`<div class="history-item"><div class="left"><b>${h.result==='win'?'✅':'❌'}</b><div>${h.after.label}<small>${h.source==='automatic'?'🔄 Automatic':'✋ Manual'}${h.matchId?' • '+h.matchId:''}${h.duration?' • '+Math.floor(h.duration/60)+'m':''}</small></div></div><strong>${h.delta>0?'+':''}${h.delta} LP</strong></div>`).join(''):'<div class="history-item">No matches recorded this season.</div>';
+}
+function renderStats(a){
+  if(!a){$('#statsGrid').innerHTML='<div class="history-item">Add an account to view stats.</div>';$('#seasonHistory').innerHTML='';return}
+  const st=a.stats;
+  const streak=st.currentStreak>0?`${st.currentStreak} wins`:st.currentStreak<0?`${Math.abs(st.currentStreak)} losses`:'None';
+  $('#statsGrid').innerHTML=`<div class="stat-card"><span>Current streak</span><b>${streak}</b></div><div class="stat-card"><span>Longest win streak</span><b>${st.longestWinStreak}</b></div><div class="stat-card"><span>Peak rank</span><b>${a.highestRank.label}</b></div><div class="stat-card"><span>Season games</span><b>${st.games}</b></div><div class="stat-card"><span>Current rating</span><b>${a.totalLP}</b></div><div class="stat-card"><span>Favorite hero ID</span><b>${st.favoriteHeroId||'None yet'}</b></div>`;
+  $('#seasonHistory').innerHTML=(a.seasons||[]).length?(a.seasons||[]).map(x=>`<div class="season-item"><div><b>${x.name}</b><small>${x.stats.wins}W ${x.stats.losses}L • ${x.stats.winRate}%</small></div><strong>${x.finalRank.label}</strong></div>`).join(''):'<div class="history-item">No completed seasons yet.</div>';
 }
 function renderAccounts(){
   $('#accountList').innerHTML=state.accounts.map(a=>`<div class="account-item ${a.id===state.activeAccountId?'active':''}" data-id="${a.id}"><div><b>${a.name}</b><small>${a.rank.label} • ${a.rank.lp} LP • ${a.accountId}</small></div><div class="account-actions"><button data-select="${a.id}" title="Use account">✅</button><button data-remove="${a.id}" title="Remove">🗑️</button></div></div>`).join('')||'<div class="account-item">No accounts added.</div>';
@@ -47,6 +57,9 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.cla
 $$('[data-window]').forEach(b=>b.onclick=()=>window.turboRank.windowAction(b.dataset.window));
 $('#compactBtn').onclick=async()=>{state=await window.turboRank.setMode(!state.settings.compact);render()};
 $('#expandBtn').onclick=async()=>{state=await window.turboRank.setMode(false);render()};
+$('#communitySiteBtn').onclick=()=>window.turboRank.openCommunitySite();
+$('#exportProfileBtn').onclick=()=>action(async()=>{const r=await window.turboRank.exportCommunityProfile();if(r.ok)toast('Profile JSON exported. Add it to website/data/players, then rebuild the site data.')});
+$('#resetSeasonBtn').onclick=()=>action(async()=>{const name=prompt('Name the next season:',`Season ${Number((state.season?.id?.match(/\d+/)||['1'])[0])+1}`);if(!name)return;if(!confirm('Archive current standings and reset every local account to Bronze IV?'))return;state=await window.turboRank.resetSeason(name);render();toast(`${name} started.`)});
 $('#compactView').ondblclick=async e=>{if(e.target.closest('button'))return;state=await window.turboRank.setMode(false);render()};
 window.turboRank.onState(s=>{state=s;render()});window.turboRank.onDota(v=>{state.dotaRunning=v;render()});window.turboRank.onCheck(v=>{$('#syncStatus').textContent=v.checking?'Checking…':'Ready';$('#checkBtn').disabled=v.checking});
 window.turboRank.onResult(item=>{const promoted=item.before.label!==item.after.label;$('#animBadge').innerHTML=badgeHTML(item.after);$('#animTitle').textContent=promoted?(item.delta>0?'PROMOTED':'DEMOTED'):(item.result==='win'?'VICTORY':'DEFEAT');$('#animChange').textContent=`${item.delta>0?'+':''}${item.delta} LP`;$('#animRank').textContent=`${item.after.label} • ${item.after.lp} LP`;$('#animation').classList.remove('hidden');if(state.settings.sound){try{const ac=new AudioContext(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=item.result==='win'?660:220;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.45);o.start();o.stop(ac.currentTime+.45)}catch{}}setTimeout(()=>$('#animation').classList.add('hidden'),promoted?4200:2200)});

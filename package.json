@@ -1,6 +1,6 @@
 {
   "name": "luvvy-turbo-rank",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Local unofficial ranked ladder and overlay for Dota 2 Turbo",
   "main": "src/main.js",
   "author": "Luvvydev",
@@ -8,7 +8,9 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "dist": "electron-builder --win portable nsis"
+    "dist": "electron-builder --win portable nsis",
+    "site:build": "node tools/build-community-data.js",
+    "site:serve": "npx http-server website -p 8080 -c-1"
   },
   "devDependencies": {
     "electron": "^37.2.5",
