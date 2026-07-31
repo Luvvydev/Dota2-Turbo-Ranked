@@ -1,5 +1,417 @@
 {
-  "generatedAt": "2026-07-31T10:04:58.446Z",
+  "generatedAt": "2026-07-31T10:09:04.801Z",
   "seasonName": "Season 1",
-  "players": []
+  "players": [
+    {
+      "schemaVersion": 1,
+      "accountId": "12226907",
+      "steamId64": "76561197972492635",
+      "displayName": "go wittle rockstar",
+      "seasonId": "season-1",
+      "seasonName": "Season 1",
+      "rating": 575,
+      "rank": {
+        "tier": "Bronze",
+        "division": "III",
+        "lp": 75,
+        "label": "Bronze III",
+        "top": false
+      },
+      "peakRating": 575,
+      "peakRank": {
+        "tier": "Bronze",
+        "division": "III",
+        "lp": 75,
+        "label": "Bronze III",
+        "top": false
+      },
+      "stats": {
+        "wins": 11,
+        "losses": 4,
+        "games": 15,
+        "winRate": 73,
+        "currentStreak": 2,
+        "longestWinStreak": 5,
+        "favoriteHeroId": "82"
+      },
+      "recentMatches": [
+        {
+          "id": "1785490908414-5d6f70f598987",
+          "timestamp": "2026-07-31T09:41:48.414Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 50,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 75,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8922103469",
+          "heroId": 82,
+          "duration": 1886,
+          "startTime": 1785488496
+        },
+        {
+          "id": "1785471060073-ea16d225b4f5c",
+          "timestamp": "2026-07-31T04:11:00.073Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 50,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8921865079",
+          "heroId": 82,
+          "duration": 1180,
+          "startTime": 1785469737
+        },
+        {
+          "id": "1785467639472-cdb5fd025f3f4",
+          "timestamp": "2026-07-31T03:13:59.472Z",
+          "result": "loss",
+          "delta": -25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 50,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8921822887",
+          "heroId": 101,
+          "duration": 1639,
+          "startTime": 1785465882
+        },
+        {
+          "id": "1785464218873-357929938057b",
+          "timestamp": "2026-07-31T02:16:58.873Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 50,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8921777477",
+          "heroId": 138,
+          "duration": 2617,
+          "startTime": 1785461502
+        },
+        {
+          "id": "1785391288419-b1145758a3bac8",
+          "timestamp": "2026-07-30T06:01:28.419Z",
+          "result": "loss",
+          "delta": -25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 50,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8920421141",
+          "heroId": 82,
+          "duration": 1979,
+          "startTime": 1785389224
+        },
+        {
+          "id": "1785389083128-258743d7d2af3",
+          "timestamp": "2026-07-30T05:24:43.128Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 50,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8920404474",
+          "heroId": 82,
+          "duration": 1329,
+          "startTime": 1785387629
+        },
+        {
+          "id": "1785336939066-2615cf31f16f6",
+          "timestamp": "2026-07-29T14:55:39.066Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 0,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8919506586",
+          "heroId": 82,
+          "duration": 996,
+          "startTime": 1785335535
+        },
+        {
+          "id": "1785336796323-37fe8554431c28",
+          "timestamp": "2026-07-29T14:53:16.323Z",
+          "result": "win",
+          "delta": 25,
+          "source": "manual",
+          "before": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 75,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 0,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": null,
+          "heroId": null,
+          "duration": null,
+          "startTime": null
+        },
+        {
+          "id": "1785336763178-8913a2ae39128",
+          "timestamp": "2026-07-29T14:52:43.178Z",
+          "result": "loss",
+          "delta": -25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 0,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 75,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "matchId": "8919210279",
+          "heroId": 61,
+          "duration": 840,
+          "startTime": 1785323948
+        },
+        {
+          "id": "1785322773433-77d0609186425",
+          "timestamp": "2026-07-29T10:59:33.433Z",
+          "result": "loss",
+          "delta": -25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 0,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8919150869",
+          "heroId": 138,
+          "duration": 1928,
+          "startTime": 1785320689
+        },
+        {
+          "id": "1785311071414-3a149080a56398",
+          "timestamp": "2026-07-29T07:44:31.414Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 0,
+            "label": "Bronze III",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 25,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8918984311",
+          "heroId": 101,
+          "duration": 1536,
+          "startTime": 1785309373
+        },
+        {
+          "id": "1785309185669-0507cebee8d958",
+          "timestamp": "2026-07-29T07:13:05.669Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 75,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "III",
+            "lp": 0,
+            "label": "Bronze III",
+            "top": false
+          },
+          "matchId": "8918961745",
+          "heroId": 113,
+          "duration": 1466,
+          "startTime": 1785307518
+        },
+        {
+          "id": "1785287449195-3c47691067dd3",
+          "timestamp": "2026-07-29T01:10:49.195Z",
+          "result": "win",
+          "delta": 25,
+          "source": "automatic",
+          "before": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 50,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 75,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "matchId": "8918715442",
+          "heroId": 138,
+          "duration": 1659,
+          "startTime": 1785283968
+        },
+        {
+          "id": "1785287274797-145a921f0732d8",
+          "timestamp": "2026-07-29T01:07:54.797Z",
+          "result": "win",
+          "delta": 25,
+          "source": "manual",
+          "before": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 25,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 50,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "matchId": null,
+          "heroId": null,
+          "duration": null,
+          "startTime": null
+        },
+        {
+          "id": "1785283814845-a02e4fabf08eb8",
+          "timestamp": "2026-07-29T00:10:14.845Z",
+          "result": "win",
+          "delta": 25,
+          "source": "manual",
+          "before": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 0,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "after": {
+            "tier": "Bronze",
+            "division": "IV",
+            "lp": 25,
+            "label": "Bronze IV",
+            "top": false
+          },
+          "matchId": null,
+          "heroId": null,
+          "duration": null,
+          "startTime": null
+        }
+      ],
+      "updatedAt": "2026-07-31T09:41:48.414Z"
+    }
+  ]
 }
