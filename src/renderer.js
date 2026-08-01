@@ -9,7 +9,7 @@ function render(){
   $('#dotaStatus').textContent=state.dotaRunning?'● Dota 2 detected':'● Dota not detected';
   $('#dotaStatus').style.color=state.dotaRunning?'#59dc8b':'';
   $('#dotaDot').classList.toggle('on',state.dotaRunning);
-  $('#alwaysOnTop').checked=state.settings.alwaysOnTop; $('#clickThrough').checked=state.settings.clickThrough; $('#launchAtStartup').checked=state.settings.launchAtStartup; $('#sound').checked=state.settings.sound;
+  $('#alwaysOnTop').checked=state.settings.alwaysOnTop; $('#launchAtStartup').checked=state.settings.launchAtStartup; $('#sound').checked=state.settings.sound;
   $('#winLP').value=state.settings.winLP; $('#lossLP').value=state.settings.lossLP; $('#pollSeconds').value=state.settings.pollSeconds;
   if(!a){$('#accountName').textContent='No account';$('#rankLabel').textContent='Bronze IV';$('#lpLabel').textContent='0 LP';$('#nextLabel').textContent='Add an account';$('#progressFill').style.width='0%';$('#badge').outerHTML=badgeHTML({tier:'Bronze'}).replace('class="badge','id="badge" class="badge');}
   else{
@@ -50,9 +50,9 @@ $('#undoBtn').onclick=()=>action(async()=>{await window.turboRank.undo();toast('
 $('#checkBtn').onclick=()=>action(async()=>{const r=await window.turboRank.checkMatches();toast(r.message)});
 $('#addAccountOpen').onclick=()=>$('#modal').classList.remove('hidden');$('#cancelModal').onclick=()=>$('#modal').classList.add('hidden');
 $('#accountForm').onsubmit=e=>action(async()=>{e.preventDefault();state=await window.turboRank.addAccount({input:$('#accountInput').value,name:$('#accountDisplay').value});$('#modal').classList.add('hidden');e.target.reset();render();toast('Account added.')});
-$('#scanSteam').onclick=()=>action(async()=>{const found=await window.turboRank.getSteamAccounts();$('#steamFound').innerHTML=found.length?found.map(a=>`<div class="steam-item"><div><b>${a.personaName||a.accountName||a.accountId}</b><small>${a.accountId}${a.mostRecent?' • most recent':''}</small></div><button data-steam='${JSON.stringify(a).replaceAll("'","&#39;")}'>＋</button></div>`).join(''):'<div class="steam-item">Steam accounts not found in the default folder.</div>';$$('[data-steam]').forEach(b=>b.onclick=async()=>{const a=JSON.parse(b.dataset.steam);try{state=await window.turboRank.addAccount({input:a.accountId,name:a.personaName||a.accountName});render();toast('Steam account added.')}catch(e){toast(e.message)}})});
+$('#scanSteam').onclick=()=>action(async()=>{const found=await window.turboRank.getSteamAccounts();$('#steamFound').innerHTML=found.length?found.map(a=>`<div class="steam-item"><div><b>${a.personaName||a.accountName||a.accountId}</b><small>${a.accountId}${a.mostRecent?' • most recent':''}</small></div><button data-steam='${JSON.stringify(a).replaceAll("'","&#39;")}'>＋</button></div>`).join(''):'<div class="steam-item">Steam accounts not found in the default folder.</div>';$$('[data-steam]').forEach(b=>b.onclick=async()=>{const a=JSON.parse(b.dataset.steam);try{state=await window.turboRank.addAccount({input:a.accountId,fallbackName:a.personaName||a.accountName});render();toast('Steam account added.')}catch(e){toast(e.message)}})});
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.remove('active'));$$('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active')});
-['alwaysOnTop','clickThrough','launchAtStartup','sound'].forEach(id=>$('#'+id).onchange=async e=>{state=await window.turboRank.updateSettings({[id]:e.target.checked});render()});
+['alwaysOnTop','launchAtStartup','sound'].forEach(id=>$('#'+id).onchange=async e=>{state=await window.turboRank.updateSettings({[id]:e.target.checked});render()});
 ['winLP','lossLP','pollSeconds'].forEach(id=>$('#'+id).onchange=async e=>{state=await window.turboRank.updateSettings({[id]:Number(e.target.value)});render()});
 $$('[data-window]').forEach(b=>b.onclick=()=>window.turboRank.windowAction(b.dataset.window));
 $('#compactBtn').onclick=async()=>{state=await window.turboRank.setMode(!state.settings.compact);render()};

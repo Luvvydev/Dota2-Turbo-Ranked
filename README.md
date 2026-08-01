@@ -1,6 +1,6 @@
 # Luvvy Turbo Rank
 
-Version 1.1.0 adds seasons, personal statistics, streak tracking, profile export, and the first GitHub Pages community leaderboard.
+Version 1.1.2 removes click through mode, supports Steam vanity profile names, and refreshes public profile names before website export.
 
 A Windows-only, unofficial local ranked ladder and overlay for Dota 2 Turbo.
 
@@ -13,7 +13,8 @@ A Windows-only, unofficial local ranked ladder and overlay for Dota 2 Turbo.
 - Dota 2 process detection through Windows `tasklist`
 - Reads Steam's local `loginusers.vdf` only to offer account IDs and display names
 - Transparent always-on-top overlay with compact mode
-- Optional click-through mode
+- Steam vanity profile name and URL support
+- OpenDota profile name refresh for community exports
 - Promotion, demotion, victory, and defeat animations
 - Local JSON persistence in Electron's user-data folder
 - Original CSS rank badges, no Riot artwork

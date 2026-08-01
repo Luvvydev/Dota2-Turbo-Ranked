@@ -15,7 +15,6 @@ const STEAM64_BASE = 76561197960265728n;
 const DEFAULT_STATE = {
   settings: {
     overlayMode: true,
-    clickThrough: false,
     alwaysOnTop: true,
     launchAtStartup: false,
     pollSeconds: 45,
@@ -36,7 +35,9 @@ function dataPath() {
 function loadState() {
   try {
     const parsed = JSON.parse(fs.readFileSync(dataPath(), 'utf8'));
-    return { ...structuredClone(DEFAULT_STATE), ...parsed, settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) } };
+    const loaded = { ...structuredClone(DEFAULT_STATE), ...parsed, settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) } };
+    delete loaded.settings.clickThrough;
+    return loaded;
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
@@ -56,7 +57,7 @@ function normalizeAccountInput(raw) {
   if (!input) throw new Error('Enter a Steam profile URL, SteamID64, Dota friend ID, or OpenDota URL.');
   const numbers = input.match(/\d{5,20}/g) || [];
   let value = numbers[numbers.length - 1] || input;
-  if (!/^\d+$/.test(value)) throw new Error('Custom Steam profile names cannot be resolved without a Steam Web API key. Use the numeric Steam profile URL, SteamID64, Dota friend ID, or OpenDota URL.');
+  if (!/^\d+$/.test(value)) throw new Error('Enter a numeric Steam profile, SteamID64, Dota friend ID, OpenDota URL, or Steam vanity profile name.');
   const n = BigInt(value);
   let accountId;
   let steamId64;
@@ -69,6 +70,43 @@ function normalizeAccountInput(raw) {
   }
   if (accountId <= 0n || accountId > 4294967295n) throw new Error('That numeric ID is outside the valid Steam account range.');
   return { accountId: accountId.toString(), steamId64: steamId64.toString() };
+}
+
+function decodeXmlText(value) {
+  return String(value || '')
+    .replace(/^<!\[CDATA\[|\]\]>$/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .trim();
+}
+
+function steamVanityName(raw) {
+  const input = String(raw || '').trim();
+  const urlMatch = input.match(/steamcommunity\.com\/id\/([^/?#]+)/i);
+  let candidate = urlMatch ? urlMatch[1] : input;
+  try { candidate = decodeURIComponent(candidate); } catch { return null; }
+  return /^[A-Za-z0-9_-]{2,64}$/.test(candidate) ? candidate : null;
+}
+
+async function resolveAccountInput(raw) {
+  const input = String(raw || '').trim();
+  if (!input) return normalizeAccountInput(input);
+  const isVanityUrl = /steamcommunity\.com\/id\//i.test(input);
+  const isNumericInput = /^\d+$/.test(input);
+  const isNumericProfileUrl = /(?:steamcommunity\.com\/profiles|opendota\.com\/players)\/\d+/i.test(input);
+  if (!isVanityUrl && (isNumericInput || isNumericProfileUrl)) return normalizeAccountInput(input);
+
+  const vanity = steamVanityName(input);
+  if (!vanity) return normalizeAccountInput(input);
+
+  const xml = await requestText(`https://steamcommunity.com/id/${encodeURIComponent(vanity)}/?xml=1`, 'Steam Community');
+  const steamId64 = (xml.match(/<steamID64>(\d+)<\/steamID64>/i) || [])[1];
+  if (!steamId64) throw new Error('That Steam vanity profile could not be resolved. Check the profile name or URL.');
+  const profileNameMatch = xml.match(/<steamID>([\s\S]*?)<\/steamID>/i);
+  return { ...normalizeAccountInput(steamId64), resolvedName: decodeXmlText(profileNameMatch?.[1]) || null };
 }
 function rankFromTotal(totalLP) {
   const tiers = ['Iron','Bronze','Silver','Gold','Platinum','Emerald','Diamond'];
@@ -183,7 +221,7 @@ function communityProfile(account) {
     schemaVersion: 1,
     accountId: account.accountId,
     steamId64: account.steamId64,
-    displayName: account.name,
+    displayName: account.profileName || account.name,
     seasonId: state.season.id,
     seasonName: state.season.name,
     rating: account.totalLP,
@@ -195,25 +233,66 @@ function communityProfile(account) {
     updatedAt: account.updatedAt || new Date().toISOString()
   };
 }
-function requestJson(url) {
+function requestText(url, label = 'Request', redirects = 0) {
   return new Promise((resolve, reject) => {
     const req = https.get(url, { headers: { 'User-Agent': 'Luvvy-Turbo-Rank/1.0' } }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects < 3) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, url).toString();
+        requestText(nextUrl, label, redirects + 1).then(resolve, reject);
+        return;
+      }
       let body = '';
       res.on('data', c => body += c);
       res.on('end', () => {
-        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`OpenDota returned HTTP ${res.statusCode}.`));
-        try { resolve(JSON.parse(body)); } catch { reject(new Error('OpenDota returned invalid data.')); }
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`${label} returned HTTP ${res.statusCode}.`));
+        resolve(body);
       });
     });
-    req.setTimeout(12000, () => req.destroy(new Error('OpenDota request timed out.')));
+    req.setTimeout(12000, () => req.destroy(new Error(`${label} request timed out.`)));
     req.on('error', reject);
   });
+}
+
+async function requestJson(url) {
+  const body = await requestText(url, 'OpenDota');
+  try { return JSON.parse(body); } catch { throw new Error('OpenDota returned invalid data.'); }
+}
+
+async function fetchOpenDotaProfileName(accountId) {
+  const player = await requestJson(`https://api.opendota.com/api/players/${accountId}`);
+  return String(player?.profile?.personaname || '').trim() || null;
+}
+
+async function refreshAccountProfileName(account) {
+  if (!account) return false;
+  try {
+    const profileName = await fetchOpenDotaProfileName(account.accountId);
+    if (!profileName) return false;
+    let changed = false;
+    if (profileName !== account.profileName) {
+      account.profileName = profileName;
+      changed = true;
+    }
+    const defaultName = `Dota ${account.accountId}`;
+    if ((!account.name || account.name === defaultName) && account.name !== profileName) {
+      account.name = profileName;
+      changed = true;
+    }
+    return changed;
+  } catch {
+    return false;
+  }
 }
 async function checkMatches(manual = false) {
   const account = activeAccount();
   if (!account) return { ok:false, message:'Add or select an account first.' };
   send('check-status', { checking:true });
   try {
+    if (await refreshAccountProfileName(account)) {
+      saveState();
+      send('state', publicState());
+    }
     const url = `https://api.opendota.com/api/players/${account.accountId}/matches?game_mode=23&significant=0&limit=10`;
     const matches = await requestJson(url);
     if (!Array.isArray(matches)) throw new Error('Unexpected OpenDota response.');
@@ -315,7 +394,6 @@ function createWindow() {
   });
   mainWindow.loadFile(path.join(__dirname,'index.html'));
   mainWindow.setAlwaysOnTop(state.settings.alwaysOnTop, 'screen-saver');
-  if (state.settings.clickThrough) mainWindow.setIgnoreMouseEvents(true, { forward:true });
   mainWindow.on('moved', persistBounds);
   mainWindow.on('resized', persistBounds);
   mainWindow.on('close', event => {
@@ -337,6 +415,7 @@ function restartPoll() {
 }
 app.whenReady().then(() => {
   state = loadState();
+  saveState();
   createWindow();
   createTray();
   restartPoll();
@@ -346,11 +425,13 @@ app.whenReady().then(() => {
     if (!mainWindow) return;
     if (mainWindow.isVisible()) mainWindow.hide(); else mainWindow.show();
   });
-  globalShortcut.register('CommandOrControl+Shift+I', () => {
-    state.settings.clickThrough = !state.settings.clickThrough;
-    mainWindow.setIgnoreMouseEvents(state.settings.clickThrough, { forward:true });
-    saveState(); send('state', publicState());
-  });
+  setTimeout(async () => {
+    const account = activeAccount();
+    if (await refreshAccountProfileName(account)) {
+      saveState();
+      send('state', publicState());
+    }
+  }, 1000);
 });
 app.on('window-all-closed', () => {});
 app.on('before-quit', () => { isQuitting = true; });
@@ -358,13 +439,19 @@ app.on('will-quit', () => { globalShortcut.unregisterAll(); clearInterval(pollTi
 
 ipcMain.handle('get-state', () => publicState());
 ipcMain.handle('get-steam-accounts', () => parseSteamAccounts());
-ipcMain.handle('add-account', (_e, payload) => {
-  const ids = normalizeAccountInput(payload.input);
+ipcMain.handle('add-account', async (_e, payload) => {
+  const ids = await resolveAccountInput(payload.input);
   if (state.accounts.some(a => a.accountId === ids.accountId)) throw new Error('That account already exists.');
   const bronzeIV = 400;
+  const customName = String(payload.name || '').trim() || null;
+  const fallbackName = String(payload.fallbackName || '').trim() || ids.resolvedName || null;
+  let profileName = null;
+  try { profileName = await fetchOpenDotaProfileName(ids.accountId); } catch {}
   const account = {
-    id: `account-${ids.accountId}`, ...ids,
-    name: String(payload.name || '').trim() || `Dota ${ids.accountId}`,
+    id: `account-${ids.accountId}`, accountId:ids.accountId, steamId64:ids.steamId64,
+    name: customName || profileName || fallbackName || `Dota ${ids.accountId}`,
+    customName,
+    profileName: profileName || ids.resolvedName || null,
     totalLP: bronzeIV, highestLP: bronzeIV,
     history: [], lastProcessedMatchId:null,
     createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
@@ -378,16 +465,17 @@ ipcMain.handle('remove-account', (_e, id) => {
   saveState(); return publicState();
 });
 ipcMain.handle('select-account', (_e,id) => { state.activeAccountId=id; saveState(); return publicState(); });
-ipcMain.handle('rename-account', (_e,{id,name}) => { const a=state.accounts.find(x=>x.id===id); if(a) a.name=String(name||'').trim()||a.name; saveState(); return publicState(); });
+ipcMain.handle('rename-account', (_e,{id,name}) => { const a=state.accounts.find(x=>x.id===id); const customName=String(name||'').trim(); if(a && customName){a.customName=customName;a.name=customName;} saveState(); return publicState(); });
 ipcMain.handle('manual-result', (_e,result) => { const a=activeAccount(); if(!a) throw new Error('Add an account first.'); return applyResult(a,result,'manual'); });
 ipcMain.handle('undo', () => { const a=activeAccount(); if(!a) throw new Error('Add an account first.'); return undoLast(a); });
 ipcMain.handle('check-matches', () => checkMatches(true));
 ipcMain.handle('update-settings', (_e, patch) => {
-  state.settings = { ...state.settings, ...patch };
-  if ('alwaysOnTop' in patch) mainWindow.setAlwaysOnTop(Boolean(patch.alwaysOnTop), 'screen-saver');
-  if ('clickThrough' in patch) mainWindow.setIgnoreMouseEvents(Boolean(patch.clickThrough), { forward:true });
-  if ('launchAtStartup' in patch) app.setLoginItemSettings({ openAtLogin:Boolean(patch.launchAtStartup), path:process.execPath });
-  if ('pollSeconds' in patch) restartPoll();
+  const safePatch = { ...(patch || {}) };
+  delete safePatch.clickThrough;
+  state.settings = { ...state.settings, ...safePatch };
+  if ('alwaysOnTop' in safePatch) mainWindow.setAlwaysOnTop(Boolean(safePatch.alwaysOnTop), 'screen-saver');
+  if ('launchAtStartup' in safePatch) app.setLoginItemSettings({ openAtLogin:Boolean(safePatch.launchAtStartup), path:process.execPath });
+  if ('pollSeconds' in safePatch) restartPoll();
   saveState(); return publicState();
 });
 ipcMain.handle('set-mode', (_e, compact) => {
@@ -422,6 +510,10 @@ ipcMain.handle('reset-season', (_e, payload = {}) => {
 ipcMain.handle('export-community-profile', async () => {
   const account = activeAccount();
   if (!account) throw new Error('Add or select an account first.');
+  if (await refreshAccountProfileName(account)) {
+    saveState();
+    send('state', publicState());
+  }
   const result = await dialog.showSaveDialog(mainWindow, {
     title: 'Export community profile',
     defaultPath: `${account.accountId}.json`,

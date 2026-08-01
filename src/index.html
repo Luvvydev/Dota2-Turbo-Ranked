@@ -11,16 +11,15 @@
     <section id="accounts" class="panel"><div id="accountList"></div><button id="addAccountOpen" class="wide">＋ Add account</button><button id="scanSteam" class="wide secondary">🔎 Find Steam accounts</button><div id="steamFound"></div></section>
     <section id="settings" class="panel settings-grid">
       <label><span>📌 Always on top</span><input id="alwaysOnTop" type="checkbox"></label>
-      <label><span>🖱️ Click through</span><input id="clickThrough" type="checkbox"></label>
       <label><span>🚀 Start with Windows</span><input id="launchAtStartup" type="checkbox"></label>
       <label><span>🔊 Sounds</span><input id="sound" type="checkbox"></label>
       <label><span>✅ Win LP</span><input id="winLP" type="number" min="1" max="100"></label>
       <label><span>❌ Loss LP</span><input id="lossLP" type="number" min="1" max="100"></label>
       <label><span>🔄 Poll seconds</span><input id="pollSeconds" type="number" min="20" max="600"></label>
-      <button id="communitySiteBtn" class="wide">🌐 Open community website</button><button id="exportProfileBtn" class="wide secondary">⬆ Export leaderboard profile</button><button id="resetSeasonBtn" class="wide secondary">↻ Start next season</button><button class="wide danger" data-window="exit">🚪 Exit app</button><p class="hotkeys">Ctrl Shift L: show or hide<br>Ctrl Shift I: toggle click through</p>
+      <button id="communitySiteBtn" class="wide">🌐 Open community website</button><button id="exportProfileBtn" class="wide secondary">⬆ Export leaderboard profile</button><button id="resetSeasonBtn" class="wide secondary">↻ Start next season</button><button class="wide danger" data-window="exit">🚪 Exit app</button><p class="hotkeys">Ctrl Shift L: show or hide</p>
     </section>
   </section>
-  <div id="modal" class="modal hidden"><form id="accountForm"><h2>👤 Add Dota account</h2><label>Profile or ID<input id="accountInput" placeholder="SteamID64, friend ID, or numeric URL" required></label><label>Display name<input id="accountDisplay" placeholder="Main account"></label><div class="modal-actions"><button type="button" id="cancelModal">✕</button><button type="submit">✅ Add</button></div><p class="note">Starts at Bronze IV, 0 LP. No password or API key needed.</p></form></div>
+  <div id="modal" class="modal hidden"><form id="accountForm"><h2>👤 Add Dota account</h2><label>Profile or ID<input id="accountInput" placeholder="Steam name, profile URL, SteamID64, or friend ID" required></label><label>Local nickname<input id="accountDisplay" placeholder="Optional"></label><div class="modal-actions"><button type="button" id="cancelModal">✕</button><button type="submit">✅ Add</button></div><p class="note">The app refreshes the Steam profile name for website exports. A local nickname only changes what you see in the app.</p></form></div>
   <div id="animation" class="animation hidden"><div id="animBadge"></div><div id="animTitle"></div><div id="animChange"></div><div id="animRank"></div></div>
   <div id="toast" class="toast hidden"></div>
 </main><script src="renderer.js"></script></body></html>
